@@ -17,5 +17,68 @@
 ### 创建配置文件
  - 在项目根目录下创建`.circleci`文件夹，然后增加`config.yml`文件。
 
-### 
+### 编写`config.yml`
 
+```  yml
+# Javascript Node CircleCI 2.0 configuration file
+#
+# Check https://circleci.com/docs/2.0/language-javascript/ for more details
+#
+version: 2
+jobs:
+  build:
+    branches:
+      ignore:
+        - gh-pages
+    docker:
+      # specify the version you desire here
+      - image: circleci/node:latest
+      
+      # Specify service dependencies here if necessary
+      # CircleCI maintains a library of pre-built images
+      # documented at https://circleci.com/docs/2.0/circleci-images/
+      # - image: circleci/mongo:3.4.4
+
+    working_directory: ~/repo
+
+    environment:
+      - SOURCE_BRANCH: master
+      - TARGET_BRANCH: gh-pages
+
+    steps:
+      - checkout
+
+      - setup_remote_docker
+
+      # Download and cache dependencies
+      - restore_cache:
+          keys:
+          - v1-dependencies-{{ checksum "package.json" }}
+          # fallback to using the latest cache if no exact match is found
+          - v1-dependencies-
+
+      - run: 
+          name: Install dependencies
+          command: npm install
+
+      - save_cache:
+          paths:
+            - node_modules
+          key: v1-dependencies-{{ checksum "package.json" }}
+        
+      # run tests!
+      # - run: yarn test
+
+      # run build!
+      - deploy : 
+          name: Run deploy
+          command: ./deploy-ghpages.sh build
+```
+
+### 提交并推送改动到Github
+
+### CircleCI自动构建
+ `CircleCI`会自动监听我们项目的变化，并按照我们的配置的脚本自动开始构建!
+
+
+下一章，我们会具体讲一下`config.yml`的配置以及编写
